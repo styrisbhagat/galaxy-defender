@@ -1,0 +1,326 @@
+:root {
+  --bg-0: #050816;
+  --bg-1: #0a1230;
+  --panel: rgba(8, 16, 40, 0.78);
+  --panel-strong: rgba(7, 12, 30, 0.92);
+  --text: #eaf2ff;
+  --muted: #8ea8d8;
+  --neon-cyan: #63e6ff;
+  --neon-blue: #6d7dff;
+  --neon-purple: #c36bff;
+  --danger: #ff6b8b;
+  --good: #7dffbc;
+  --shadow: 0 0 18px rgba(99, 230, 255, 0.35), 0 0 42px rgba(109, 125, 255, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  color: var(--text);
+  font-family: "Trebuchet MS", "Lucida Sans Unicode", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(109, 125, 255, 0.28), transparent 28%),
+    radial-gradient(circle at 80% 18%, rgba(195, 107, 255, 0.22), transparent 25%),
+    radial-gradient(circle at 50% 85%, rgba(99, 230, 255, 0.12), transparent 32%),
+    linear-gradient(180deg, #02040c 0%, var(--bg-0) 48%, #02030a 100%);
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+}
+
+body::before {
+  background:
+    radial-gradient(circle at 25% 35%, rgba(255, 255, 255, 0.16) 0 1px, transparent 2px),
+    radial-gradient(circle at 65% 15%, rgba(255, 255, 255, 0.15) 0 1px, transparent 2px),
+    radial-gradient(circle at 10% 80%, rgba(255, 255, 255, 0.1) 0 1px, transparent 2px),
+    radial-gradient(circle at 85% 65%, rgba(255, 255, 255, 0.18) 0 1px, transparent 2px);
+  opacity: 0.35;
+  animation: driftStars 24s linear infinite;
+}
+
+body::after {
+  background: linear-gradient(120deg, transparent 0%, rgba(99, 230, 255, 0.06) 45%, transparent 70%);
+  animation: scanSweep 8s linear infinite;
+}
+
+.app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#gameCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  touch-action: none;
+}
+
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hud-item,
+.icon-button,
+.control-button,
+.primary-button,
+.secondary-button,
+.panel {
+  border: 1px solid rgba(99, 230, 255, 0.25);
+  background: linear-gradient(180deg, rgba(10, 18, 48, 0.82), rgba(5, 10, 26, 0.86));
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.hud-item {
+  min-width: 110px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 999px;
+  display: grid;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.hud-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.icon-button,
+.control-button,
+.primary-button,
+.secondary-button {
+  color: var(--text);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.icon-button {
+  padding: 0.65rem 1rem;
+}
+
+.icon-button:hover,
+.control-button:hover,
+.primary-button:hover,
+.secondary-button:hover {
+  transform: translateY(-2px) scale(1.01);
+  border-color: rgba(99, 230, 255, 0.65);
+  box-shadow: 0 0 18px rgba(99, 230, 255, 0.4), 0 0 34px rgba(195, 107, 255, 0.2);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  padding: 1.2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+  background: radial-gradient(circle at center, rgba(5, 8, 22, 0.35), rgba(2, 3, 10, 0.68));
+}
+
+.overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.panel {
+  width: min(680px, 100%);
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border-radius: 28px;
+  text-align: center;
+  animation: riseIn 560ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.hero-panel {
+  max-width: 720px;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: 0.78rem;
+}
+
+.eyebrow.alert {
+  color: var(--danger);
+}
+
+h1,
+h2,
+.subtitle,
+.score-line,
+.instructions,
+.button-row {
+  position: relative;
+  z-index: 1;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(3rem, 10vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 16px rgba(99, 230, 255, 0.35), 0 0 42px rgba(195, 107, 255, 0.35);
+}
+
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+}
+
+.subtitle {
+  margin: 1rem auto 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.instructions {
+  margin: 1.5rem auto 1.8rem;
+  padding: 1rem 1.2rem;
+  border-radius: 22px;
+  background: rgba(3, 7, 20, 0.45);
+  border: 1px solid rgba(99, 230, 255, 0.2);
+  text-align: left;
+}
+
+.instructions h2 {
+  font-size: 1.05rem;
+  color: var(--neon-cyan);
+}
+
+.instructions ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text);
+  line-height: 1.8;
+}
+
+.primary-button,
+.secondary-button {
+  min-width: 150px;
+  padding: 0.9rem 1.4rem;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.primary-button {
+  background: linear-gradient(135deg, rgba(99, 230, 255, 0.22), rgba(109, 125, 255, 0.4));
+}
+
+.secondary-button {
+  background: linear-gradient(135deg, rgba(195, 107, 255, 0.18), rgba(99, 230, 255, 0.18));
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 1.2rem;
+}
+
+.score-line {
+  margin: 0.5rem 0;
+  color: var(--muted);
+  font-size: 1.06rem;
+}
+
+.score-line span {
+  color: var(--text);
+  font-weight: 700;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes driftStars {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 5%, 0) scale(1.05);
+  }
+}
+
+@keyframes scanSweep {
+  from {
+    transform: translateX(-18%) rotate(12deg);
+  }
+  to {
+    transform: translateX(18%) rotate(12deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .hud {
+    justify-content: flex-start;
+    padding: 0.7rem;
+    gap: 0.6rem;
+  }
+
+  .hud-item {
+    min-width: calc(50% - 0.4rem);
+    border-radius: 18px;
+    padding: 0.52rem 0.75rem;
+  }
+
+  .icon-button {
+    width: 100%;
+    min-height: 54px;
+  }
+
+  .panel {
+    border-radius: 22px;
+  }
+
+  .instructions {
+    text-align: left;
+  }
+}
+
